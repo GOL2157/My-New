@@ -90,6 +90,10 @@
   @keyframes fromLeft{from{opacity:0;translate:-40px 16px}}
   @keyframes fromRight{from{opacity:0;translate:40px 16px}}
   .search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+  .track{width:100%;height:100%;min-height:0;min-width:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .track::-webkit-scrollbar{display:none}
+  .track>div{flex:0 0 100%;height:100%;display:grid;place-items:center;overflow:hidden;scroll-snap-align:start}
+  .banner{grid-template:100%/100%}
 </style>
 </head>
 <body>
@@ -104,7 +108,7 @@
 </main>
 <script>
 // ===== Edit your content here =====
-const adImage = '';   // example: 'ad.jpg'
+const adImages = ['', '', ''];   // example: ['ad1.jpg', 'ad2.jpg']
 const brands = [
   { name: 'Brand Name 1', logo: '' },   // example logo: 'logo1.png'
   { name: 'Brand Name 2', logo: '' },
@@ -153,7 +157,24 @@ $('form').addEventListener('submit', e => {
   $('grid').scrollIntoView({ behavior: 'smooth' });
 });
 
-if (adImage) $('ad').replaceChildren(image(adImage, 'Advertisement'));
+const track = document.createElement('div');
+track.className = 'track';
+track.append(...adImages.map((src, i) => {
+  const slide = document.createElement('div');
+  slide.append(src ? image(src, 'Advertisement ' + (i + 1)) : 'Your ad ' + (i + 1));
+  return slide;
+}));
+$('ad').replaceChildren(track);
+
+let touching = false;
+track.addEventListener('pointerdown', () => touching = true);
+['pointerup', 'pointercancel', 'touchend'].forEach(t => addEventListener(t, () => touching = false));
+track.addEventListener('touchstart', () => touching = true, { passive: true });
+setInterval(() => {
+  if (touching || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const next = (Math.round(track.scrollLeft / track.clientWidth) + 1) % track.children.length;
+  track.scrollTo({ left: next * track.clientWidth, behavior: 'smooth' });
+}, 3000);
 showBrands();
 </script>
 </body>
