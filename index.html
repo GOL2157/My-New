@@ -90,9 +90,9 @@
   @keyframes fromLeft{from{opacity:0;translate:-40px 16px}}
   @keyframes fromRight{from{opacity:0;translate:40px 16px}}
   .search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
-  .track{width:100%;height:100%;min-height:0;min-width:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-  .track::-webkit-scrollbar{display:none}
-  .track>div{flex:0 0 100%;height:100%;display:grid;place-items:center;overflow:hidden;scroll-snap-align:start}
+  .track{width:100%;height:100%;min-height:0;min-width:0;display:grid;grid-template:100%/100%;touch-action:pan-y}
+  .track>div{grid-area:1/1;min-height:0;display:grid;place-items:center;overflow:hidden;opacity:0;transition:opacity 1.2s ease-in-out}
+  .track>div.on{opacity:1}
   .banner{grid-template:100%/100%}
   .banner{background:#fff;color:#000}
 </style>
@@ -167,15 +167,26 @@ track.append(...adImages.map((src, i) => {
 }));
 $('ad').replaceChildren(track);
 
-let touching = false;
-track.addEventListener('pointerdown', () => touching = true);
-['pointerup', 'pointercancel', 'touchend'].forEach(t => addEventListener(t, () => touching = false));
-track.addEventListener('touchstart', () => touching = true, { passive: true });
-setInterval(() => {
-  if (touching || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const next = (Math.round(track.scrollLeft / track.clientWidth) + 1) % track.children.length;
-  track.scrollTo({ left: next * track.clientWidth, behavior: 'smooth' });
-}, 3000);
+let current = 0, timer;
+function showAd(n) {
+  const slides = track.children;
+  current = (n + slides.length) % slides.length;
+  [...slides].forEach((slide, i) => slide.classList.toggle('on', i === current));
+}
+function startAds() {
+  clearInterval(timer);
+  timer = setInterval(() => { if (!document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) showAd(current + 1); }, 3500);
+}
+let startX = null;
+track.addEventListener('pointerdown', e => startX = e.clientX);
+track.addEventListener('pointercancel', () => startX = null);
+track.addEventListener('pointerup', e => {
+  const moved = e.clientX - startX;
+  if (startX !== null && Math.abs(moved) > 40) { showAd(current + (moved < 0 ? 1 : -1)); startAds(); }
+  startX = null;
+});
+showAd(0);
+startAds();
 showBrands();
 </script>
 </body>
