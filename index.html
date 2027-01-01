@@ -264,15 +264,18 @@ const dropdowns = ['city', 'brgy'].map(id => {
   const make = (tag, props) => Object.assign(document.createElement(tag), props);
   const field = make('button', { type: 'button', className: 'field' });
   const menu = make('div', { className: 'menu', hidden: true });
+  const find = make('input', { type: 'text', placeholder: id === 'city' ? 'Search city or municipality' : 'Search barangay' });
   const list = make('div', { className: 'list' });
-  menu.append(list);
+  find.setAttribute('aria-label', find.placeholder);
+  menu.append(find, list);
   const box = make('div', { className: 'drop' });
   box.append(field, menu);
   select.after(box);
   document.addEventListener('pointerdown', e => { if (!box.contains(e.target)) open(false); });
   const open = yes => { menu.hidden = !yes; field.setAttribute('aria-expanded', yes); };
   function fill() {
-    const found = [...select.options].filter(o => o.value);
+    const text = find.value.trim().toLowerCase();
+    const found = [...select.options].filter(o => o.value && o.text.toLowerCase().includes(text));
     list.replaceChildren(...found.map(o => {
       const item = make('button', { type: 'button', textContent: o.text });
       item.setAttribute('aria-current', o.value === select.value);
@@ -285,14 +288,17 @@ const dropdowns = ['city', 'brgy'].map(id => {
       };
       return item;
     }));
+    if (!found.length) list.append(make('p', { textContent: 'No matches.' }));
   }
   field.onclick = () => {
     const show = menu.hidden;
     dropdowns.forEach(d => d.open(false));
+    find.value = '';
     fill();
     open(show);
   };
-  
+  find.oninput = fill;
+  find.onkeydown = e => { if (e.key === 'Enter') e.preventDefault(); };
   menu.onkeydown = e => { if (e.key === 'Escape') { open(false); field.focus(); } };
   function text() {
     field.textContent = select.value || select.options[0].text;
