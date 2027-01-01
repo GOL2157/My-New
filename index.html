@@ -193,16 +193,23 @@ showAd(0);
 startAds();
 showBrands();
 
-// Shows the visitor's city in the header (asks for location permission)
-if (navigator.geolocation) navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+// Shows the visitor's city in the header.
+// First a rough city from the internet connection, then a better one if location is allowed.
+let exact = false;
+async function showCity(query, isExact) {
   try {
-    const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${coords.latitude}&longitude=${coords.longitude}&localityLanguage=en`);
+    const res = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en' + query);
     if (!res.ok) return;
     const place = await res.json();
     const city = place.city || place.locality;
-    if (city) $('city').textContent = '📍 ' + city;
+    if (!city || (exact && !isExact)) return;
+    exact = isExact;
+    $('city').textContent = '📍 ' + city;
   } catch (e) {}
-});
+}
+showCity('', false);
+if (navigator.geolocation) navigator.geolocation.getCurrentPosition(({ coords }) =>
+  showCity(`&latitude=${coords.latitude}&longitude=${coords.longitude}`, true), () => {});
 </script>
 </body>
 </html>
