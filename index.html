@@ -1,19 +1,118 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My Website</title>
-  <style>
-    :root { color-scheme: light; }
-    html, body {
-      margin: 0;
-      min-height: 100%;
-      background: #ffffff;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Website</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,sans-serif;background:#15171c;color:#fff}
+  header{position:sticky;top:0;z-index:1;background:#15171c;height:68px}
+  .wrap{max-width:960px;margin:auto;padding:12px 16px}
+  header .wrap{height:100%;display:flex;align-items:center;font-size:22px;font-weight:800}
+  .banner{height:calc(100vh - 148px);height:calc(100svh - 148px);margin-bottom:12px;border-radius:20px;overflow:hidden;background:#d9d9d9;color:#000;display:grid;place-items:center;font-size:24px;font-weight:700}
+  .banner img{width:100%;height:100%;object-fit:cover}
+  .search{display:flex;margin-bottom:24px}
+  .search input,.search button{height:44px;border:0;background:#fff;color:#000;font:inherit}
+  .search input{flex:1;min-width:0;padding:0 16px;border-radius:99px 0 0 99px;outline:none}
+  .search button{width:60px;display:grid;place-items:center;border-radius:0 99px 99px 0;background:#ffcf33;cursor:pointer}
+  .search button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-height:40vh;align-content:start;scroll-margin-top:80px}
+  .card{display:flex;align-items:center;gap:8px;padding:5px;border:1px solid #fff6;border-radius:14px;font-size:14px;font-weight:600}
+  .pic{width:40px;height:40px;flex:none;border-radius:10px;background:#fff;color:#000;display:grid;place-items:center;text-align:center;font-size:9px;font-weight:400;overflow:hidden}
+  .pic img{width:100%;height:100%;object-fit:cover}
+  @media(min-width:700px){.pic{width:56px;height:56px;font-size:11px}.card{font-size:18px}}
+  @media(prefers-reduced-motion:no-preference){
+    .banner,.card{animation:rise .4s ease both}
+    .card{transition:transform .15s}
+    .card:active{transform:scale(.95)}
+    @supports ((animation-timeline:view()) and (animation-range:0% 100%)){
+      .card{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+      .banner{animation:fade linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
     }
-  </style>
+  }
+  @keyframes rise{from{opacity:0;translate:0 24px}}
+  @keyframes fade{to{opacity:.25;scale:.96}}
+  body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  input{-webkit-user-select:text;user-select:text}
+  .card{height:64px;gap:10px;padding:8px;background:#1f2228;border-color:#fff3;line-height:1.25}
+  .card .pic{width:46px;height:46px}
+  .card>div:last-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-width:0;overflow-wrap:anywhere}
+  @media(min-width:700px){.card{height:80px}.card .pic{width:60px;height:60px}}
+  .grid{gap:8px;margin:0 -10px}
+  .card{height:46px;padding:4px;gap:8px;border-radius:10px;font-size:13px;line-height:1.2}
+  .card .pic{width:36px;height:36px;border-radius:7px;font-size:8px}
+  @media(min-width:700px){.card{height:56px;font-size:16px}.card .pic{width:46px;height:46px;font-size:10px}}
+  .card{border-radius:99px}
+  .card .pic{border-radius:50%}
+  .card>div:last-child{padding-right:8px}
+  .card{background:#fff;color:#000;border:0}
+  .card .pic{background:#d9d9d9;color:#000}
+</style>
 </head>
 <body>
+<header><div class="wrap">MyWeb</div></header>
+<main class="wrap">
+  <div class="banner" id="ad">Your ad here</div>
+  <form class="search" id="form">
+    <input id="q" type="search" placeholder="Search brands" aria-label="Search brands">
+    <button aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#15171c" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+  </form>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+// ===== Edit your content here =====
+const adImage = '';   // example: 'ad.jpg'
+const brands = [
+  { name: 'Brand Name 1', logo: '' },   // example logo: 'logo1.png'
+  { name: 'Brand Name 2', logo: '' },
+  { name: 'Brand Name 3', logo: '' },
+  { name: 'Brand Name 4', logo: '' },
+  { name: 'Brand Name 5', logo: '' },
+  { name: 'Brand Name 6', logo: '' }
+];
 
+// ===== Page code =====
+const $ = id => document.getElementById(id);
+
+function image(src, alt) {
+  const img = document.createElement('img');
+  img.src = src;
+  img.alt = alt;
+  return img;
+}
+
+function card(brand) {
+  const box = document.createElement('div');
+  box.className = 'card';
+
+  const pic = document.createElement('div');
+  pic.className = 'pic';
+  pic.append(brand.logo ? image(brand.logo, brand.name + ' logo') : 'Brand Logo');
+
+  const name = document.createElement('div');
+  name.textContent = brand.name;
+
+  box.append(pic, name);
+  return box;
+}
+
+function showBrands() {
+  const text = $('q').value.trim().toLowerCase();
+  const found = brands.filter(b => b.name.toLowerCase().includes(text));
+  $('grid').replaceChildren(...found.map(card));
+  if (!found.length) $('grid').textContent = 'No brands found.';
+}
+
+$('q').addEventListener('input', showBrands);
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  showBrands();
+  $('grid').scrollIntoView({ behavior: 'smooth' });
+});
+
+if (adImage) $('ad').replaceChildren(image(adImage, 'Advertisement'));
+showBrands();
+</script>
 </body>
 </html>
