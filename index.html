@@ -98,10 +98,11 @@
   .banner{background:#fff8;-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
   .banner{margin-bottom:32px;height:calc(100vh - 168px);height:calc(100svh - 168px)}
   .search{margin-bottom:40px}
+  #city{margin-left:auto;padding-left:12px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 </style>
 </head>
 <body>
-<header><div class="wrap">MyWeb</div></header>
+<header><div class="wrap">MyWeb<span id="city" aria-live="polite"></span></div></header>
 <main class="wrap">
   <div class="banner" id="ad">Your ad here</div>
   <form class="search" id="form">
@@ -191,6 +192,17 @@ track.addEventListener('pointerup', e => {
 showAd(0);
 startAds();
 showBrands();
+
+// Shows the visitor's city in the header (asks for location permission)
+if (navigator.geolocation) navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+  try {
+    const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${coords.latitude}&longitude=${coords.longitude}&localityLanguage=en`);
+    if (!res.ok) return;
+    const place = await res.json();
+    const city = place.city || place.locality;
+    if (city) $('city').textContent = '📍 ' + city;
+  } catch (e) {}
+});
 </script>
 </body>
 </html>
